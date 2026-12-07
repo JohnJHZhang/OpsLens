@@ -4,6 +4,9 @@
 > Windows / macOS 桌面应用
 
 ---
+<img width="1394" height="1011" alt="截屏2026-12-07 13 17 02" src="https://github.com/user-attachments/assets/32d0618a-893d-48b1-ad12-eae5a768c949" />
+
+---
 
 ## 一、软件简介
 
