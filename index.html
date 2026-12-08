@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>OpsLens</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="titlebar" id="titlebar">
+  <div class="titlebar-left">
+    <span class="brand-mark">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="7.4" stroke="#0071E3" stroke-width="1.9"/>
+        <circle cx="10" cy="10" r="3.1" fill="#0071E3"/>
+      </svg>
+    </span>
+    <span class="brand-name">OpsLens</span>
+    <span class="brand-sub" id="tb-device"></span>
+  </div>
+  <div class="titlebar-actions">
+    <button class="win-btn" id="btn-min" title="最小化">
+      <svg width="11" height="11" viewBox="0 0 11 11"><path d="M2 5.5h7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+    </button>
+    <button class="win-btn" id="btn-max" title="最大化">
+      <svg width="11" height="11" viewBox="0 0 11 11"><rect x="2.3" y="2.3" width="6.4" height="6.4" rx="1.1" stroke="currentColor" stroke-width="1.1" fill="none"/></svg>
+    </button>
+    <button class="win-btn close" id="btn-close" title="关闭到托盘">
+      <svg width="11" height="11" viewBox="0 0 11 11"><path d="M2.6 2.6l5.8 5.8M8.4 2.6L2.6 8.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group-label">设备</div>
+    <div class="nav-item active" data-page="overview">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/></svg>
+      <span>总览</span>
+      <span class="badge" id="nav-badge-todo" style="display:none">0</span>
+    </div>
+    <div class="nav-item" data-page="network">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 6.2a9 9 0 0112 0M4.3 8.6a5.8 5.8 0 017.4 0M6.6 11a2.6 2.6 0 012.8 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="13.2" r="1" fill="currentColor"/></svg>
+      <span>网络</span>
+    </div>
+    <div class="nav-item" data-page="system">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2.2" y="2.6" width="11.6" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5.6 13.4h4.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <span>系统</span>
+    </div>
+
+    <div class="side-group-label">记录</div>
+    <div class="nav-item" data-page="report">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 2.4h5.6L13 5.8v7.8H4z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.4 2.4v3.5H13" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <span>诊断包</span>
+    </div>
+    <div class="nav-item" data-page="settings">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <span>设置</span>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="foot-status">
+        <span class="dot idle" id="foot-dot"></span>
+        <span id="foot-text">正在初始化…</span>
+      </div>
+      <div class="foot-meta">
+        <span class="foot-version" id="foot-version">v1.0.0</span>
+        <span class="foot-sep"></span>
+        <span class="foot-author">©JohnJHZhang</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content" id="content">
+
+    <!-- ============ 总览 ============ -->
+    <section class="page active" id="page-overview">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">总览</h1>
+          <p class="page-desc" id="ov-desc">正在读取设备状态…</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-export">导出诊断包</button>
+          <button class="btn primary" id="btn-diagnose">
+            <span id="diag-label">一键全面诊断</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 健康度 -->
+      <div class="hero">
+        <div class="score-wrap">
+          <div class="ring">
+            <svg width="138" height="138" viewBox="0 0 138 138">
+              <circle class="ring-track" cx="69" cy="69" r="60"/>
+              <circle class="ring-bar" id="ring-bar" cx="69" cy="69" r="60"
+                stroke="#34C759" stroke-dasharray="377" stroke-dashoffset="377"/>
+            </svg>
+            <div class="ring-center">
+              <div class="score-num" id="score-num">—</div>
+              <div class="score-unit">综合健康度</div>
+            </div>
+          </div>
+          <div class="score-grade grade-ok" id="score-grade">检测中</div>
+        </div>
+
+        <div class="hero-body">
+          <div class="hero-kicker">当前结论</div>
+          <div class="conclusion" id="conclusion">
+            <div class="concl-row">
+              <div class="concl-tag">现象</div>
+              <div class="concl-text strong" id="c-phenomenon">正在采集数据…</div>
+            </div>
+            <div class="concl-row">
+              <div class="concl-tag">归因</div>
+              <div class="concl-text" id="c-attribution">—</div>
+            </div>
+            <div class="concl-row">
+              <div class="concl-tag">建议</div>
+              <div class="concl-text" id="c-advice">—</div>
+            </div>
+          </div>
+          <div class="hero-explain" id="hero-explain"></div>
+        </div>
+      </div>
+
+      <!-- 网络六层 -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head">
+          <div>
+            <div class="card-title">网络分层状态</div>
+            <div class="card-meta" id="net-meta">逐跳探测 · 点击任一层查看依据</div>
+          </div>
+          <div class="card-meta" id="net-duration"></div>
+        </div>
+        <div class="layers" id="layers">
+          <div class="layer skipped" data-layer="L1"><div class="layer-bar"></div><div class="layer-name">网卡</div><div class="layer-val">—</div></div>
+          <div class="layer skipped" data-layer="L2"><div class="layer-bar"></div><div class="layer-name">网关</div><div class="layer-val">—</div></div>
+          <div class="layer skipped" data-layer="L3"><div class="layer-bar"></div><div class="layer-name">DNS</div><div class="layer-val">—</div></div>
+          <div class="layer skipped" data-layer="L4"><div class="layer-bar"></div><div class="layer-name">出口</div><div class="layer-val">—</div></div>
+          <div class="layer skipped" data-layer="L5"><div class="layer-bar"></div><div class="layer-name">目标服务</div><div class="layer-val">—</div></div>
+          <div class="layer skipped" data-layer="L6"><div class="layer-bar"></div><div class="layer-name">链路质量</div><div class="layer-val">—</div></div>
+        </div>
+      </div>
+
+      <!-- 四项指标 -->
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="metric" id="m-cpu">
+          <div class="metric-label">处理器</div>
+          <div class="metric-value" id="v-cpu">—<small>%</small></div>
+          <div class="metric-foot"><div class="metric-fill" id="f-cpu" style="width:0"></div></div>
+          <div class="metric-sub" id="s-cpu">—</div>
+        </div>
+        <div class="metric" id="m-mem">
+          <div class="metric-label">内存</div>
+          <div class="metric-value" id="v-mem">—<small></small></div>
+          <div class="metric-foot"><div class="metric-fill" id="f-mem" style="width:0"></div></div>
+          <div class="metric-sub" id="s-mem">—</div>
+        </div>
+        <div class="metric" id="m-disk">
+          <div class="metric-label">系统盘</div>
+          <div class="metric-value" id="v-disk">—<small></small></div>
+          <div class="metric-foot"><div class="metric-fill" id="f-disk" style="width:0"></div></div>
+          <div class="metric-sub" id="s-disk">—</div>
+        </div>
+        <div class="metric" id="m-temp">
+          <div class="metric-label">CPU 温度</div>
+          <div class="metric-value" id="v-temp">—<small></small></div>
+          <div class="metric-foot"><div class="metric-fill" id="f-temp" style="width:0"></div></div>
+          <div class="metric-sub" id="s-temp">—</div>
+        </div>
+      </div>
+
+      <!-- 待处理事项 -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">待处理事项</div>
+          <div class="card-meta" id="todo-meta">按影响排序</div>
+        </div>
+        <div class="todo-list" id="todo-list">
+          <div class="empty">正在等待首次检测结果…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 网络 ============ -->
+    <section class="page" id="page-network">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">网络</h1>
+          <p class="page-desc">六层递进探测，任一环节失败即定位到该层</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn primary" id="btn-probe-again">重新探测</button>
+        </div>
+      </div>
+
+      <div id="layer-details">
+        <div class="empty">点击「重新探测」开始六层诊断</div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-head">
+          <div class="card-title">目标服务测试</div>
+          <div class="card-meta">用于区分「整体网络不通」与「仅某服务不通」</div>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <input type="text" id="target-host" placeholder="域名或 IP，例如 meeting.tencent.com">
+          <input type="number" id="target-port" placeholder="端口" value="443" style="width:88px">
+          <button class="btn" id="btn-target-test">测试</button>
+        </div>
+        <div id="target-result"></div>
+      </div>
+    </section>
+
+    <!-- ============ 系统 ============ -->
+    <section class="page" id="page-system">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">系统</h1>
+          <p class="page-desc" id="sys-desc">资源占用与运行状态</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-refresh-proc">刷新</button>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-bottom:14px">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">处理器走势</div>
+            <div class="card-meta" id="cpu-now">—</div>
+          </div>
+          <svg class="spark" id="spark-cpu" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">内存走势</div>
+            <div class="card-meta" id="mem-now">—</div>
+          </div>
+          <svg class="spark" id="spark-mem" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head">
+          <div class="card-title">磁盘</div>
+          <div class="card-meta" id="disk-meta">—</div>
+        </div>
+        <div id="disk-list"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head">
+          <div class="card-title">进程占用</div>
+          <div class="segmented" id="proc-sort">
+            <button class="active" data-sort="cpu">CPU</button>
+            <button data-sort="mem">内存</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>进程</th>
+                <th class="num">CPU</th>
+                <th class="num">内存</th>
+                <th>PID</th>
+              </tr>
+            </thead>
+            <tbody id="proc-body">
+              <tr><td colspan="4" style="color:var(--text-tertiary);text-align:center;padding:20px">正在读取…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">端口与连接</div>
+          <button class="btn ghost" id="btn-load-conn">加载</button>
+        </div>
+        <div id="conn-body" class="empty" style="padding:22px">默认折叠，点击「加载」查看监听端口与活跃连接</div>
+      </div>
+    </section>
+
+    <!-- ============ 诊断包 ============ -->
+    <section class="page" id="page-report">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">诊断包</h1>
+          <p class="page-desc">脱敏后的检测数据，可直接发送给 IT 或服务商</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head">
+          <div class="card-title">生成与导出</div>
+          <div class="card-meta">脱敏规则强制生效，不可关闭</div>
+        </div>
+        <div class="grid g2" style="gap:10px">
+          <button class="btn" id="btn-export-json">导出诊断包（JSON）</button>
+          <button class="btn" id="btn-export-pdf">导出巡检报告（PDF）</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn" id="btn-copy-summary" style="flex:1">复制问题摘要</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head">
+          <div class="card-title">脱敏规则</div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data">
+            <thead><tr><th style="width:26%">字段</th><th>处理方式</th></tr></thead>
+            <tbody>
+              <tr><td>用户名与主机名</td><td>替换为设备指纹哈希前 8 位</td></tr>
+              <tr><td>内网 IP 地址</td><td>保留网段，掩去主机位</td></tr>
+              <tr><td>公网 IP 地址</td><td>保留前两段</td></tr>
+              <tr><td>域名</td><td>仅保留服务分类标签</td></tr>
+              <tr><td>文件内容与路径</td><td>完全不采集</td></tr>
+              <tr><td>浏览记录与屏幕内容</td><td>完全不采集</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">摘要预览</div>
+          <button class="btn ghost" id="btn-refresh-summary">刷新</button>
+        </div>
+        <div class="panel">
+          <pre id="summary-preview" style="font-family:var(--font-mono);font-size:11px;line-height:1.75;white-space:pre-wrap;word-break:break-all;color:var(--text-secondary);user-select:text">点击「刷新」生成摘要</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 设置 ============ -->
+    <section class="page" id="page-settings">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">设置</h1>
+          <p class="page-desc">探测频率、数据与隐私</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><div class="card-title">隐私与数据</div></div>
+        <div class="notice safe" style="margin-bottom:12px">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.8l5 2v4.4c0 3.1-2.1 5.4-5 6-2.9-.6-5-2.9-5-6V3.8z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          <div><strong>只读采集，数据不出本机。</strong>所有指标存于本地内存，不上传服务器。诊断包需用户主动导出，且导出前已强制脱敏。</div>
+        </div>
+        <div class="kv" style="grid-template-columns:120px minmax(0,1fr)">
+          <dt>采集方式</dt><dd>只读，不修改任何系统状态</dd>
+          <dt>数据存储</dt><dd>仅本地，关闭即清空</dd>
+          <dt>网络行为</dt><dd>仅向预设探测节点发起连通性测试</dd>
+          <dt>不采集</dt><dd>浏览记录、文件内容、键盘输入、屏幕内容</dd>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><div class="card-title">设备信息</div></div>
+        <div class="kv" style="grid-template-columns:120px minmax(0,1fr)" id="device-info">
+          <dt>—</dt><dd>—</dd>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">关于</div></div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.7">
+          OpsLens 运维之眼 · 版本 1.0.0<br>
+          六层递进网络探测 + 系统运行状态检测。<br>
+          本工具不做静默优化、不做流量经营，所有变更动作均需用户显式确认。
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-host" id="toast-host"></div>
+
+<div class="sheet-mask" id="sheet-mask">
+  <div class="sheet" id="sheet">
+    <h3 id="sheet-title">操作确认</h3>
+    <p id="sheet-desc"></p>
+    <div class="sheet-rows" id="sheet-rows"></div>
+    <div class="sheet-actions">
+      <button class="btn" id="sheet-cancel">取消</button>
+      <button class="btn primary" id="sheet-ok">确认</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

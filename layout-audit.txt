@@ -1,0 +1,13 @@
+[overview] scrollW=970 clientW=970
+  ✓ 无布局问题
+[network] scrollW=970 clientW=970
+  ✓ 无布局问题
+[system] scrollW=970 clientW=970
+  ✓ 无布局问题
+[report] scrollW=970 clientW=970
+  ✓ 无布局问题
+[settings] scrollW=970 clientW=970
+  ✓ 无布局问题
+
+[窄窗口 1000px] scrollW=790 clientW=790
+  ✓ 无布局问题

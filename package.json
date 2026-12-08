@@ -1,0 +1,117 @@
+{
+  "name": "opslens",
+  "version": "1.2.0",
+  "description": "OpsLens - IT 运维检测工具",
+  "main": "main.js",
+  "author": "OpsLens",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --x64",
+    "build:win": "electron-builder --win portable --x64",
+    "build:mac": "electron-builder --mac dmg",
+    "build:mac:x64": "electron-builder --mac dmg --x64",
+    "build:mac:arm64": "electron-builder --mac dmg --arm64",
+    "build:mac:universal": "electron-builder --mac dmg --universal",
+    "build:all": "electron-builder --win portable --x64 --mac dmg",
+    "build:icons": "python build-icons.py",
+    "test:platform": "node .devtools/test-platform.js",
+    "test:mac": "node .devtools/test-mac.js",
+    "check:files": "node .devtools/check-package-files.mjs"
+  },
+  "dependencies": {
+    "systeminformation": "^5.23.5"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.opslens.desktop",
+    "productName": "OpsLens",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "platform.js",
+      "collector.js",
+      "probe.js",
+      "engine.js",
+      "cleaner.js",
+      "tray-icons.js",
+      "logger.js",
+      "runtime.js",
+      "wifi-diagnose.js",
+      "wifi.js",
+      "renderer/**/*",
+      "!shots/**",
+      "!.devtools/**",
+      "!*.txt",
+      "!dist/**",
+      "!node_modules/.cache/**"
+    ],
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false
+    },
+    "portable": {
+      "artifactName": "OpsLens-${version}.exe"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.icns",
+      "darkModeSupport": true,
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSHumanReadableCopyright": "OpsLens",
+        "LSMinimumSystemVersion": "12.0",
+        "NSAppleEventsUsageDescription": "OpsLens 需要读取网络配置以完成诊断。",
+        "NSLocationUsageDescription": "OpsLens 需要定位权限才能读取周边 WiFi 网络列表，用于分析信道干扰。位置信息仅在本机使用，不会上传。",
+        "NSLocationWhenInUseUsageDescription": "OpsLens 需要定位权限才能读取周边 WiFi 网络列表，用于分析信道干扰。位置信息仅在本机使用，不会上传。",
+        "LSApplicationCategoryType": "public.app-category.utilities"
+      }
+    },
+    "dmg": {
+      "artifactName": "OpsLens-${version}-${arch}.dmg",
+      "title": "OpsLens ${version}",
+      "contents": [
+        {
+          "x": 140,
+          "y": 200,
+          "type": "file"
+        },
+        {
+          "x": 400,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  }
+}
