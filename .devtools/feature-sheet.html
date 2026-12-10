@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OpsLens 功能介绍</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --blue: #0071E3;
+    --blue-soft: #E8F1FD;
+    --green: #34C759;
+    --orange: #FF9500;
+    --purple: #AF52DE;
+    --teal: #30B0C7;
+    --red: #FF3B30;
+    --ink: #1D1D1F;
+    --ink2: #6E6E73;
+    --ink3: #8E8E93;
+    --line: rgba(0,0,0,0.07);
+  }
+  body {
+    width: 1240px;
+    background: #F5F5F7;
+    font-family: "PingFang SC", "Helvetica Neue", -apple-system, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { padding: 56px 64px 52px; }
+
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 34px;
+  }
+  .brand { display: flex; align-items: center; gap: 20px; }
+  .mark {
+    width: 76px; height: 76px;
+    border-radius: 19px;
+    background: linear-gradient(150deg, #0A84FF 0%, #0071E3 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 22px rgba(0,113,227,0.28);
+  }
+  .name { font-size: 41px; font-weight: 600; letter-spacing: -0.6px; line-height: 1.1; }
+  .sub { font-size: 14.5px; color: var(--ink2); margin-top: 8px; letter-spacing: 0.2px; }
+  .ver {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #fff; border: 1px solid var(--line);
+    border-radius: 100px; padding: 8px 16px;
+    font-size: 13px; color: var(--ink2); font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+  .lead {
+    font-size: 19px; line-height: 1.62; color: var(--ink);
+    font-weight: 500; margin-bottom: 30px;
+    letter-spacing: -0.1px;
+  }
+  .lead em { font-style: normal; color: var(--blue); }
+
+  .qa { display: flex; gap: 16px; margin-bottom: 34px; }
+  .qa-item {
+    flex: 1; background: #fff; border-radius: 14px;
+    padding: 20px 22px 19px; border: 1px solid var(--line);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.035);
+  }
+  .qa-n { font-size: 11px; font-weight: 600; color: var(--ink3); letter-spacing: 1px; margin-bottom: 9px; }
+  .qa-q { font-size: 16.5px; font-weight: 600; margin-bottom: 7px; letter-spacing: -0.2px; }
+  .qa-a { font-size: 12.5px; color: var(--ink2); line-height: 1.5; }
+
+  .six {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 24px 26px 22px; margin-bottom: 34px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.035);
+  }
+  .six-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+  .six-title { font-size: 15px; font-weight: 600; letter-spacing: -0.1px; }
+  .six-note { font-size: 12px; color: var(--ink3); }
+  .layers { display: flex; gap: 9px; }
+  .layer {
+    flex: 1; border-radius: 10px; padding: 13px 12px 12px;
+    background: #F7F9FC; border: 1px solid rgba(0,113,227,0.13);
+  }
+  .layer.ok { background: #F0F8F3; border-color: rgba(52,199,89,0.22); }
+  .layer.warn { background: #FFF8EC; border-color: rgba(255,149,0,0.26); }
+  .lid { font-size: 10.5px; font-weight: 700; color: var(--blue); letter-spacing: 0.6px; margin-bottom: 6px; }
+  .layer.ok .lid { color: #248A3D; }
+  .layer.warn .lid { color: #C86A00; }
+  .ln { font-size: 12.5px; font-weight: 600; margin-bottom: 4px; letter-spacing: -0.1px; }
+  .lo { font-size: 11px; color: var(--ink3); }
+
+  .grp { margin-bottom: 26px; }
+  .grp-head { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+  .grp-bar { width: 3px; height: 15px; border-radius: 2px; }
+  .grp-t { font-size: 13.5px; font-weight: 600; letter-spacing: 0.3px; }
+  .grp-c { font-size: 11.5px; color: var(--ink3); }
+
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  .card {
+    width: 545px;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; display: flex; gap: 15px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.035);
+  }
+  .card.wide { width: 100%; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; width: 330px; flex-shrink: 0; }
+  .chip {
+    font-size: 11.5px; font-weight: 500; color: var(--ink2);
+    background: #F5F6F8; border-radius: 6px; padding: 5px 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chip i {
+    width: 9px; height: 9px; border-radius: 2.5px; display: block;
+    border: 1px solid rgba(0,0,0,0.12);
+  }
+  .ico {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .c-body { flex: 1; min-width: 0; }
+  .c-t { font-size: 15px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.15px; }
+  .c-d { font-size: 12.5px; color: var(--ink2); line-height: 1.55; }
+  .tag {
+    display: inline-block; font-size: 10.5px; font-weight: 600;
+    padding: 2.5px 7px; border-radius: 5px; margin-left: 6px;
+    vertical-align: 1.5px; letter-spacing: 0.2px;
+  }
+
+  .foot {
+    margin-top: 8px; background: #fff; border: 1px solid var(--line);
+    border-radius: 14px; padding: 22px 26px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.035);
+  }
+  .pills { display: flex; gap: 9px; }
+  .pill {
+    font-size: 12px; font-weight: 500; color: var(--ink2);
+    background: #F5F6F8; border-radius: 100px; padding: 7px 14px;
+  }
+  .plat { font-size: 12.5px; color: var(--ink3); text-align: right; line-height: 1.7; }
+  .plat b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="brand">
+      <div class="mark">
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+          <path d="M33.5 13.5 A16 16 0 1 0 35 23" stroke="#fff" stroke-width="4.6" stroke-linecap="round" fill="none"/>
+          <circle cx="21" cy="23" r="5.4" fill="#fff"/>
+          <path d="M21 23 L32 11" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="name">OpsLens</div>
+        <div class="sub">IT 运维检测与清理工具 · Windows / macOS 桌面应用</div>
+      </div>
+    </div>
+    <div class="ver"><span class="dot"></span>v1.2.0</div>
+  </div>
+
+  <div class="lead">
+    装在企业员工电脑上的桌面工具，用来快速回答三个高频问题：<br>
+    <em>网络断在哪、电脑为什么卡、磁盘被什么占满了。</em>
+  </div>
+
+  <div class="qa">
+    <div class="qa-item">
+      <div class="qa-n">01</div>
+      <div class="qa-q">网络断在哪</div>
+      <div class="qa-a">六层递进定界，异常层即结论层，直接指出该找谁</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-n">02</div>
+      <div class="qa-q">电脑为什么卡</div>
+      <div class="qa-a">系统监测 + 加权健康评分，扣分项可展开溯源</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-n">03</div>
+      <div class="qa-q">磁盘被谁占满</div>
+      <div class="qa-a">10 个清理模块，扫描→分级→确认→执行</div>
+    </div>
+  </div>
+
+  <div class="six">
+    <div class="six-head">
+      <div class="six-title">六层网络探测 · 逐层递进，失败即短路</div>
+      <div class="six-note">全量实测约 9.6 秒完成</div>
+    </div>
+    <div class="layers">
+      <div class="layer warn"><div class="lid">L1</div><div class="ln">网卡链路</div><div class="lo">本机</div></div>
+      <div class="layer ok"><div class="lid">L2</div><div class="ln">网关内网</div><div class="lo">内网 / 路由器</div></div>
+      <div class="layer ok"><div class="lid">L3</div><div class="ln">域名解析</div><div class="lo">DNS 配置</div></div>
+      <div class="layer ok"><div class="lid">L4</div><div class="ln">出口公网</div><div class="lo">运营商</div></div>
+      <div class="layer ok"><div class="lid">L5</div><div class="ln">目标服务</div><div class="lo">服务提供方</div></div>
+      <div class="layer ok"><div class="lid">L6</div><div class="ln">链路质量</div><div class="lo">时延 / 抖动</div></div>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-head">
+      <div class="grp-bar" style="background:#0071E3"></div>
+      <div class="grp-t">网络定界</div>
+      <div class="grp-c">回答「断在哪一层、责任归谁」</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico" style="background:#E8F1FD">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="1.9" stroke-linecap="round">
+            <path d="M3 6h18M3 11h14M3 16h9M3 21h5"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">六层网络探测</div>
+          <div class="c-d">从网卡到链路质量逐层递进，任一层失败即短路，后续层标记「未执行」而非「失败」。结论固定三段式：现象、归因、建议。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ico" style="background:#E6F7FA">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#30B0C7" stroke-width="1.9" stroke-linecap="round">
+            <path d="M2.5 8.5a15 15 0 0 1 19 0"/><path d="M5.8 12.2a10 10 0 0 1 12.4 0"/>
+            <path d="M9 15.8a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.4" fill="#30B0C7" stroke="none"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">无线专项诊断</div>
+          <div class="c-d">信号强度、信噪比、信道拥塞、频段选择、协商速率逐项量化。读不到的数据标「推断值」或说明原因，不伪装成实测。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-head">
+      <div class="grp-bar" style="background:#34C759"></div>
+      <div class="grp-t">系统洞察</div>
+      <div class="grp-c">回答「卡在哪、还剩多少余量」</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico" style="background:#E7F8EC">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h3.5l2.5-6 3.5 12 2.5-6H21"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">系统监测</div>
+          <div class="c-d">CPU / 内存 / 磁盘 / 进程 TOP12 / 网络吞吐 / 运行库。采集节奏按接口实际开销分级，避免监控工具自己把 CPU 打满。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ico" style="background:#E7F8EC">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.8l7.5 3.1v6c0 4.3-3 8.1-7.5 9.3-4.5-1.2-7.5-5-7.5-9.3v-6z"/>
+            <path d="M8.6 12l2.4 2.4 4.4-4.6"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">健康评分</div>
+          <div class="c-d">加权扣分制而非简单平均，避免「断网却 85 分」的荒谬结果。三条致命项直接压低分数，分数下方固定附一句自然语言解释。</div>
+        </div>
+      </div>
+      <div class="card wide">
+        <div class="ico" style="background:#E7F8EC">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 20.5h7"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">显示与屏幕测试</div>
+          <div class="c-d">读取型号、分辨率、刷新率、显卡与显存；8 种全屏画面逐项排查坏点、灰尘、漏光、色带与锐度，提示文字 2.5 秒后自动淡出。</div>
+        </div>
+        <div class="chips">
+          <div class="chip"><i style="background:#111"></i>纯黑 · 坏点</div>
+          <div class="chip"><i style="background:#FFF"></i>纯白 · 灰尘</div>
+          <div class="chip"><i style="background:#FF3B30"></i>纯红</div>
+          <div class="chip"><i style="background:#34C759"></i>纯绿</div>
+          <div class="chip"><i style="background:#0071E3"></i>纯蓝</div>
+          <div class="chip"><i style="background:linear-gradient(90deg,#000,#FFF)"></i>灰阶</div>
+          <div class="chip"><i style="background:linear-gradient(90deg,#FF3B30,#FF9500,#FFD60A,#34C759,#0071E3,#AF52DE)"></i>渐变</div>
+          <div class="chip"><i style="background:#E5E5EA"></i>网格</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-head">
+      <div class="grp-bar" style="background:#FF9500"></div>
+      <div class="grp-t">处置与交付</div>
+      <div class="grp-c">回答「谁来修、怎么交出去」</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico" style="background:#FFF4E5">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FF9500" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5l2 2 3-3.2"/><path d="M4 12.5l2 2 3-3.2"/><path d="M4 19.5l2 2 3-3.2"/>
+            <path d="M12.5 6h8M12.5 13h8M12.5 20h8"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">待处理事项与动作库</div>
+          <div class="c-d">每个动作显式披露所需权限、影响范围与回滚方式。权限不足时不说「失败」，而是给出可执行的替代路径。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ico" style="background:#FFF4E5">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FF9500" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13.5 2.8H6.5a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.8z"/>
+            <path d="M13.5 2.8v6h6"/><path d="M12 12v5"/><path d="M9.8 14.8L12 17l2.2-2.2"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">诊断包导出</div>
+          <div class="c-d">一键导出 JSON / PDF，内含结论、评分、六层明细与射频数据。脱敏强制生效：内网 IP 主机位归零、用户名替换为指纹哈希。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-head">
+      <div class="grp-bar" style="background:#AF52DE"></div>
+      <div class="grp-t">空间回收</div>
+      <div class="grp-c">回答「哪些能删、删了会不会出事」</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico" style="background:#F7EBFB">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#AF52DE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 6.5h17"/><path d="M8.5 6.5V4.2a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2.3"/>
+            <path d="M5.5 6.5l1 13.2a1.8 1.8 0 0 0 1.8 1.6h7.4a1.8 1.8 0 0 0 1.8-1.6l1-13.2"/>
+            <path d="M10 10.5v6.5M14 10.5v6.5"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">清理中心<span class="tag" style="background:#F7EBFB;color:#AF52DE">10 模块</span></div>
+          <div class="c-d">垃圾、大文件、残留缓存、AI 工具、AI 模型、社交软件、系统瘦身、旧驱动、注册表、运行库。三重保险：路径白名单、dryRun 预演、回收站优先。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ico" style="background:#F7EBFB">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#AF52DE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13.2 2.5L4.8 13.2h6.2l-.6 8.3 8.8-11.2h-6.4z"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">一键加速</div>
+          <div class="c-d">首页一条横幅完成扫描到执行，汇总应用缓存、日志、临时文件、残留目录。安全项与需确认项分档呈现，不做「一键关服务」这类高风险动作。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-head">
+      <div class="grp-bar" style="background:#8E8E93"></div>
+      <div class="grp-t">界面体验</div>
+      <div class="grp-c">让工具适应人，而不是反过来</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ico" style="background:#F0F1F3">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M3 12h18"/>
+            <path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">多语言界面<span class="tag" style="background:#F0F1F3;color:#6E6E73">5 种语言</span></div>
+          <div class="c-d">简中 / 繁中 / English / 한국어 / 日本語，覆盖运行时拼接的动态文案。实测覆盖率：英文与韩文 100%、日文 99.7%。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ico" style="background:#F0F1F3">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4.5" width="18" height="15" rx="2"/>
+            <circle cx="8.6" cy="10" r="1.7"/><path d="M4 17.5l4.8-4.3 3.2 2.9 3.4-3.4L21 17"/>
+          </svg>
+        </div>
+        <div class="c-body">
+          <div class="c-t">背景壁纸</div>
+          <div class="c-d">可选本地图片作窗口背景，支持填充、完整、原始大小三种适配；深浅模式各自独立的清晰度与遮罩，图片先压到最长边 2560px。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="pills">
+      <div class="pill">诊断只读</div>
+      <div class="pill">清理受控</div>
+      <div class="pill">数据不出本机</div>
+      <div class="pill">免安装单文件</div>
+      <div class="pill">68 项自动化测试</div>
+    </div>
+    <div class="plat">
+      <b>Windows x64</b> · <b>macOS 12.0+</b>（Apple Silicon / Intel）<br>
+      全本机处理 · 不联网上报 · 关闭即清空
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

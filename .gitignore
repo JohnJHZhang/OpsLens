@@ -1,0 +1,35 @@
+# 依赖
+node_modules/
+
+# 构建产物与安装包
+dist/
+out/
+release/
+released/
+*.dmg
+*.exe
+*.zip
+*.AppImage
+*.asar
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志与临时报告
+*.log
+npm-debug.log*
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 开发临时目录
+*.blockmap
+builder-debug.yml
+
+# 编辑器
+.vscode/
+.idea/
+*.swp

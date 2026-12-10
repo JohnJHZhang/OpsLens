@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Electron 渲染进程需要 JIT 与可写可执行内存 -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+  <true/>
+
+  <!-- 诊断需要调用系统命令（ping / traceroute / netstat / system_profiler 等）。
+       开启沙箱会拦截子进程执行，因此这里不启用 App Sandbox。
+       本工具是只读诊断类应用，不修改系统状态，符合不沙箱化的正当理由。 -->
+  <key>com.apple.security.app-sandbox</key>
+  <false/>
+
+  <!-- 网络诊断：只读采集，不监听端口 -->
+  <key>com.apple.security.network.client</key>
+  <true/>
+
+  <!-- 诊断包与报告由用户主动导出到所选位置 -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+
+  <!-- 导出报告默认落在下载目录 -->
+  <key>com.apple.security.files.downloads.read-write</key>
+  <true/>
+
+  <!-- macOS 13+ 扫描周边 WiFi 需要定位权限（系统用位置作为 WiFi 列表的隐私门槛） -->
+  <key>com.apple.security.personal-information.location</key>
+  <true/>
+</dict>
+</plist>
