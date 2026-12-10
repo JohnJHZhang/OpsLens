@@ -333,22 +333,62 @@ npm run test:mac         # 36 项：macOS 适配专项（命令/解析/打包/�
    # 错误：Aarch64
    ```
 
+**v1.3.0 打包版实机验证（2026-12-10，从 `dist/mac-arm64/OpsLens.app` 直接启动）**
+
+| 产物 | 体积（真实字节） | 校验 |
+|---|---|---|
+| `OpsLens-1.3.0-arm64.dmg` | 85.2 MB | `codesign --verify --deep --strict` 通过 |
+| `OpsLens-1.3.0-x64.dmg` | 90.8 MB | `codesign --verify --deep --strict` 通过 |
+| `OpsLens-1.3.0.exe` | 71.1 MB | `PE32+ x86-64`，便携版单文件 |
+
+> 体积请用 `stat -f%z` 取，**不要用 `du`**——`du` 报的 96 MB 是 APFS 磁盘块占用，不是文件大小。
+
+打包版经 CDP 实测（`--remote-debugging-port`）：
+
+- 窗口正常创建，`document.title` 为 `OpsLens`，**零 FATAL**
+- 11 个导航项全部就位：总览/进程/网络/系统/启动项/服务/用户与存储/显示/清理/诊断包/设置
+- `preload` 暴露 **54 个 API**，新增的 8 个（`listProcesses` / `inspectProcess` / `processAction` / `getStartupItems` / `getServices` / `getStorageDetail` / `getUsers` / `revealPath`）全部为 `function`
+- **启动项 36 条**：`17 系统守护 + 19 用户代理`，真实路径正确显示（`com.docker.socket`、`com.microsoft.OneDriveStandaloneUpdaterDaemon` 等），长路径正确省略
+- **用户与存储**：本机账号 `JohnJHZhang` UID 501 `/bin/zsh` 带管理员徽章、当前登录人；登录会话 3 条（`console` / `ttys000` / `ttys001`）
+- **APFS 说明与措辞生效**：`/` 与 `/System/Volumes/VM` 均显示「容器共享空间 · 可用 442 GB」，顶部注明「APFS 容器内的宗卷共享同一空间池，各宗卷显示的容量与剩余是容器总量而非独占值」
+- **总览**：健康度 97「优秀」，六层全部有值（网卡 100% / 网关 5ms / DNS 10ms / 出口 27ms / 目标服务 4/4 / 链路质量 21ms），耗时 6.3s；CPU 温度显示「Apple 芯片未开放温度接口」而非 0
+- **服务页**：显示「—」+「无法读取服务列表，可能是系统权限限制或命令不可用」，未伪造 0（原因见下方环境注意事项）
+- **进程页**：显示「读取失败 · spawn EPERM」，未伪造「共 0 个进程」
+
+**排查「打包版静默退出」时踩的三个假象**（结论：并非应用缺陷）
+
+一度以为打包版启动即退出，实际是三个探针自身的问题叠加：
+
+1. **`| head -40` 会杀掉被观测进程** —— 管道读满后 SIGPIPE 让 Electron 提前退出，看起来像「静默退出」。日志必须重定向到文件，不能接 `head`。
+2. **忘了清 `ELECTRON_RUN_AS_NODE`** —— 打包二进制会退化成纯 Node，把 `--user-data-dir`、`--remote-debugging-port` 全当成 node 参数，报 `bad option: --user-data-dir=...`。用 `spawn` 时必须显式删除该变量。
+3. **GPU 在受限沙箱里连续崩溃到 FATAL** —— 只加 `--no-sandbox` 不够，还要加 `--disable-gpu --disable-gpu-compositing`。否则 Chromium 在 GPU 进程第 9 次崩溃后主动中止：
+
+   ```
+   FATAL:gpu_data_manager_impl_private.cc(423)] GPU process isn't usable. Goodbye.
+   退出码 133 (= 128+5 SIGTRAP)
+   ```
+
+   对照组验证：**未打包的官方 Electron 同样报 `sandbox initialization failed`**，证明是宿主环境限制而非产物问题。
+
 **环境注意事项（非应用缺陷）**
 
 - 若从 WorkBuddy 等 Electron 宿主内启动，环境自带 `ELECTRON_RUN_AS_NODE=1`，
   会让 Electron 退化成纯 Node 而报 `app.requestSingleInstanceLock is not a function`。
   启动时需清掉：`env -u ELECTRON_RUN_AS_NODE ...`
 - 受限沙箱内 Chromium 自身沙箱无法初始化（`sandbox initialization failed`），
-  需加 `--no-sandbox`；同时 `ps` 被禁会让 `si.processes()` 返回 0，属宿主机限制
+  需加 `--no-sandbox --disable-gpu --disable-gpu-compositing`；同时 `ps` / `launchctl`
+  被禁会让进程列表与 `launchctl list` 失败（`spawn EPERM`），属宿主机限制，
+  界面会如实报「读取失败 / 无法读取」而不是显示 0
 - arm64 DMG 构建时偶发 `unable to execute hdiutil ... Exit code: 1`，
   electron-builder 会自动重试；若产物已生成且 `hdiutil verify` 通过，
   说明只是重试链中的一次失败，不影响结果
 
 **未验证（需真机）**
-- Apple Developer 签名与公证流程
+- Apple Developer 签名与公证流程（ad-hoc 签名已在本机验证通过）
 - 托盘模板图在深色/浅色菜单栏下的实际效果
 - WiFi 定位授权弹窗的首次交互
 - Windows 版在真实 Windows 机器上的运行（当前仅验证了产物架构与内部完整性）
+- 进程/服务两个模块在**不受限**环境下的真实数据（本次受宿主机限制，仅验证了失败态的如实上报）
 
 **建议的首次 Mac 验证顺序**
 1. `npm install` → `npm run test:mac`（应 36/36）
